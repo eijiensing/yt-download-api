@@ -46,6 +46,12 @@
           pkgs.openssl
         ];
 
+        # nixpkgs' cargoSetupHook forces builds to link system libraries (it
+        # exports LIBSQLITE3_SYS_USE_PKG_CONFIG=1), which overrides sqlx's
+        # `bundled` SQLite feature. Keep building SQLite from source instead of
+        # requiring a system libsqlite3.
+        dontCargoUseSystemLibs = 1;
+
         postInstall = ''
           wrapProgram $out/bin/yt-download-api \
             --prefix PATH : ${
